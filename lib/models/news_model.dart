@@ -18,15 +18,27 @@ class News {
   });
 
   factory News.fromJson(Map<String, dynamic> json) {
-    String cleanDescription = (json['description'] ?? '')
+    // --- LOGIC XỬ LÝ ẢNH ---
+    String imgUrl = json['thumbnail'] ?? "";
+    if (imgUrl.isEmpty || !imgUrl.contains("http")) {
+      String desc = json['description'] ?? "";
+      RegExp regExp = RegExp(r'src="([^"]+)"');
+      Match? match = regExp.firstMatch(desc);
+      if (match != null) {
+        imgUrl = match.group(1) ?? "";
+      }
+    }
+
+    // Làm sạch mô tả (xóa hết thẻ HTML thừa)
+    String cleanDesc = (json['description'] ?? "")
         .replaceAll(RegExp(r'<[^>]*>'), '')
         .trim();
 
     return News(
       title: json['title'] ?? '',
-      description: cleanDescription,
-      content: json['content'] ?? cleanDescription,
-      imageUrl: json['thumbnail'] ?? 'https://via.placeholder.com/400x250.png?text=Dantri',
+      description: cleanDesc,
+      content: json['content'] ?? cleanDesc,
+      imageUrl: imgUrl.isNotEmpty ? imgUrl : "https://via.placeholder.com/400x250.png?text=No+Image",
       pubDate: json['pubDate'] ?? '',
       link: json['link'] ?? '',
     );

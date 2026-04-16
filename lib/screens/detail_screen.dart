@@ -10,8 +10,8 @@ class DetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final newsProv = Provider.of<NewsProvider>(context);
-    // Kiểm tra yêu thích dựa trên tiêu đề bài báo
-    final isFav = newsProv.favoriteItems.any((item) => item.title == news.title);
+    // Kiểm tra yêu thích dựa trên link (duy nhất) thay vì tiêu đề
+    final isFav = newsProv.favoriteItems.any((item) => item.link == news.link);
 
     return Scaffold(
       appBar: AppBar(
@@ -22,16 +22,15 @@ class DetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- HIỂN THỊ ẢNH AN TOÀN ---
             Image.network(
               news.imageUrl,
               width: double.infinity,
               height: 250,
               fit: BoxFit.cover,
-              // Xử lý nếu link ảnh từ Dân trí bị lỗi định dạng hoặc lỗi header
               errorBuilder: (context, error, stackTrace) {
                 return Container(
                   height: 250,
+                  width: double.infinity,
                   color: Colors.grey[200],
                   child: const Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -43,7 +42,6 @@ class DetailScreen extends StatelessWidget {
                 );
               },
             ),
-
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -59,8 +57,6 @@ class DetailScreen extends StatelessWidget {
                     style: const TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                   const Divider(height: 30),
-
-                  // Tóm tắt tin (đã được làm sạch HTML)
                   Text(
                     news.description,
                     style: const TextStyle(
@@ -70,8 +66,6 @@ class DetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-
-                  // Nội dung chi tiết
                   Text(
                     news.content,
                     style: const TextStyle(fontSize: 16, height: 1.6),
@@ -91,9 +85,13 @@ class DetailScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.redAccent,
         onPressed: () {
-          newsProv.toggleFavorite(news.title);
+          newsProv.toggleFavorite(news.link);
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(isFav ? "Đã bỏ yêu thích" : "Đã thêm vào yêu thích")),
+            SnackBar(
+              content: Text(isFav ? "Đã bỏ yêu thích" : "Đã thêm vào yêu thích"),
+              duration: const Duration(seconds: 1),
+            ),
           );
         },
         child: Icon(
